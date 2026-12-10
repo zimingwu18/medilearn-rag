@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.scene{position:relative;width:100%;height:100%;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse at 50% 38%,#111b3b 0,#090d1e 44%,#05070f 100%);isolation:isolate;color:#fff}
+canvas{position:absolute;inset:0;width:100%;height:100%}.vignette{position:absolute;inset:0;background:linear-gradient(180deg,#05070f08 25%,#05070f20 53%,#05070fe8 100%);pointer-events:none}
+.halo{position:absolute;width:65%;height:40%;left:18%;top:15%;border-radius:50%;background:radial-gradient(ellipse,#6688ff21,transparent 68%);filter:blur(30px);animation:breathe 8s ease-in-out infinite alternate}
+.brand{position:absolute;left:30px;top:29px;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;font-weight:600;color:#d0d5e8}
+.brand i{display:grid;place-items:center;width:27px;height:27px;background:#ffffff10;border:1px solid #ffffff25;border-radius:9px;font-size:20px;font-style:normal;letter-spacing:0}
+.content{position:absolute;bottom:40px;left:34px;right:30px;z-index:2}.eyebrow{font-size:9px;letter-spacing:.23em;text-transform:uppercase;color:#9caed8;margin-bottom:13px}
+h1{font-size:clamp(30px,5.5vw,52px);line-height:1.2;letter-spacing:-.055em;font-weight:650;margin:0 0 14px;max-width:650px}
+h1 span{background:linear-gradient(110deg,#f7faff,#a0c0ff 50%,#c3a4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{font-size:12px;line-height:1.9;color:#99a5c3;max-width:450px;margin:0}.line{width:44px;height:2px;background:linear-gradient(90deg,#8db8ff,#b29aff);margin:22px 0 0}
+.pause{position:absolute;right:22px;top:25px;width:30px;height:30px;border-radius:50%;background:#ffffff0c;border:1px solid #ffffff25;color:#c6cde1;font-size:11px;cursor:pointer;z-index:4}.pause:hover,.pause:focus-visible{background:#ffffff20;outline:2px solid #93b9ff;outline-offset:3px}
+.caption{position:absolute;right:23px;bottom:22px;color:#52617f;letter-spacing:.12em;font-size:8px;text-transform:uppercase;pointer-events:none}
+.enter .content{left:0;right:0;text-align:center;bottom:15%;animation:appear .65s ease-out both}.enter p{margin:auto}.enter .line{margin:24px auto 0;animation:loading 1.7s ease-in-out infinite}.enter h1{margin:0 auto 16px}.enter .caption{display:none}
+@keyframes breathe{to{transform:translate3d(3%,4%,0) scale(1.13);opacity:.6}}@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes loading{0%,100%{width:35px;opacity:.45}50%{width:85px;opacity:1}}
+@media(max-width:500px){.content{left:24px;bottom:35px}.brand{left:24px;top:24px}h1{font-size:38px}p{font-size:11px;max-width:270px}.caption{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main class="scene" id="scene" aria-label="医学知识空间的抽象动态视觉，非医学成像或真实研究数据">
+<div class="halo"></div><canvas id="field" aria-hidden="true"></canvas><div class="vignette"></div>
+<div class="brand"><i>+</i> MEDILEARN</div><button class="pause" id="pause" aria-label="暂停动态视觉">Ⅱ</button>
+<div class="content"><div class="eyebrow" id="eyebrow">KNOWLEDGE IN MOTION</div><h1 id="headline">让每一条线索，<br><span>连接更清晰的理解。</span></h1><p id="subtitle">从医学资料到知识图谱，从一个问题到可核对的依据。<br>为认真探索的你，开启一个新的知识空间。</p><div class="line"></div></div>
+<div class="caption">MEDICAL KNOWLEDGE · IN MOTION</div></main>
+<script>
+(()=>{'use strict'; const options=__OPTIONS__;const scene=document.getElementById('scene');
+if(options.phase==='enter'){scene.classList.add('enter');document.getElementById('eyebrow').textContent='YOUR WORKSPACE IS READY';document.getElementById('headline').innerHTML='医学知识，<span>即刻展开。</span>';document.getElementById('subtitle').textContent='正在进入你的学习工作台';}
+const canvas=document.getElementById('field'),ctx=canvas.getContext('2d',{alpha:true});const button=document.getElementById('pause');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let paused=Boolean(options.reduce)||reduced.matches,hidden=false,w=1,h=1,t=0,last=0,frame=0;
+let seed=20717;const random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const stars=Array.from({length:125},()=>({x:random(),y:random()*.82,z:random(),r:.3+random()*.8,p:random()*6.28}));
+function resize(){w=scene.clientWidth;h=scene.clientHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+function project(x,y,z){const scale=600/(600+z);return{x:w*.52+x*scale,y:h*.35+y*scale,s:scale,z};}
+function point(x,y,z,r,alpha,color){const p=project(x,y,z);ctx.beginPath();ctx.fillStyle=`rgba(${color},${alpha})`;ctx.arc(p.x,p.y,Math.max(.25,r*p.s),0,Math.PI*2);ctx.fill();return p;}
+function draw(){ctx.clearRect(0,0,w,h);const light=ctx.createRadialGradient(w*.51,h*.35,0,w*.5,h*.32,w*.48);light.addColorStop(0,'#4763bc14');light.addColorStop(1,'#00000000');ctx.fillStyle=light;ctx.fillRect(0,0,w,h);
+for(const s of stars){const twinkle=.16+.25*(.5+.5*Math.sin(t*.45+s.p));ctx.fillStyle=`rgba(160,183,240,${twinkle})`;ctx.beginPath();ctx.arc((s.x*w+t*(s.z-.5)*2+w)%w,s.y*h,s.r,0,Math.PI*2);ctx.fill();}
+const radius=Math.min(w*.21,132),length=Math.min(w*.62,450),twist=t*.24,points=[];
+for(let strand=0;strand<2;strand++){let previous=null;for(let i=0;i<86;i++){const u=i/85,angle=u*Math.PI*3.7+twist+strand*Math.PI;const x=(u-.5)*length,y=Math.sin(angle)*radius*.7,z=Math.cos(angle)*radius;
+const tilt=.35,xx=x*Math.cos(tilt)-y*Math.sin(tilt),yy=x*Math.sin(tilt)+y*Math.cos(tilt);const p=project(xx,yy,z);const alpha=.25+.55*(z+radius)/(radius*2);
+if(previous){ctx.strokeStyle=`rgba(${strand?'167,140,255':'105,174,255'},${alpha*.8})`;ctx.lineWidth=1.25*p.s;ctx.beginPath();ctx.moveTo(previous.x,previous.y);ctx.lineTo(p.x,p.y);ctx.stroke();}
+if(i%3===0){points.push({xx,yy,z,alpha,strand});}previous=p;}}
+for(let i=0;i<28;i++){const u=i/27,angle=u*Math.PI*3.7+twist,x=(u-.5)*length;const a={y:Math.sin(angle)*radius*.7,z:Math.cos(angle)*radius};const b={y:-a.y,z:-a.z};const tilt=.35;
+const p=project(x*Math.cos(tilt)-a.y*Math.sin(tilt),x*Math.sin(tilt)+a.y*Math.cos(tilt),a.z),q=project(x*Math.cos(tilt)-b.y*Math.sin(tilt),x*Math.sin(tilt)+b.y*Math.cos(tilt),b.z);
+const grad=ctx.createLinearGradient(p.x,p.y,q.x,q.y);grad.addColorStop(0,'#7ab5ff55');grad.addColorStop(.5,'#99a0e51a');grad.addColorStop(1,'#b89bff55');ctx.strokeStyle=grad;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+points.sort((a,b)=>b.z-a.z);for(const p of points){const v=project(p.xx,p.yy,p.z);const glow=ctx.createRadialGradient(v.x,v.y,0,v.x,v.y,8*v.s);glow.addColorStop(0,p.strand?'#bb9aff58':'#89baff58');glow.addColorStop(1,'#00000000');ctx.fillStyle=glow;ctx.fillRect(v.x-9*v.s,v.y-9*v.s,18*v.s,18*v.s);point(p.xx,p.yy,p.z,1.65,p.alpha,p.strand?'202,180,255':'167,210,255');}
+for(let j=0;j<4;j++){const a=t*.16+j*Math.PI*.5;const p=project(Math.cos(a)*radius*1.8,Math.sin(a)*radius*.38,Math.sin(a)*60);ctx.strokeStyle='#829bda16';ctx.lineWidth=.65;ctx.beginPath();ctx.ellipse(w*.52,h*.35,radius*1.8,radius*.38,0,0,Math.PI*2);ctx.stroke();point(Math.cos(a)*radius*1.8,Math.sin(a)*radius*.38,Math.sin(a)*60,2,.7,'185,204,255');}}
+function update(now){frame=0;if(paused||hidden)return;const dt=last?Math.min((now-last)/1000,.05):0;last=now;t+=dt;draw();frame=requestAnimationFrame(update);}
+function sync(){button.textContent=paused?'▶':'Ⅱ';button.setAttribute('aria-label',paused?'播放动态视觉':'暂停动态视觉');if(frame)cancelAnimationFrame(frame);frame=0;last=0;if(!paused&&!hidden)frame=requestAnimationFrame(update);else draw();}
+button.addEventListener('click',()=>{paused=!paused;sync()});reduced.addEventListener('change',e=>{paused=e.matches;sync()});document.addEventListener('visibilitychange',()=>{hidden=document.hidden;sync()});new ResizeObserver(resize).observe(scene);resize();sync();
+})();
+</script></body></html>

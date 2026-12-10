@@ -1,0 +1,7 @@
+-r requirements.txt
+# Install PyTorch for your device separately, then install this file.
+transformers==4.39.0
+pyahocorasick==2.1.0
+scikit-learn==1.4.1.post1
+seqeval==1.2.2
+tqdm==4.66.2

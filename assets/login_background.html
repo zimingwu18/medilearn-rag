@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050815}canvas{width:100%;height:100%;display:block}
+.veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 76% 48%,#050815b0 0,transparent 48%),linear-gradient(180deg,#05081525 0%,transparent 50%,#050815a0 100%)}
+</style></head><body>
+<canvas id="field" aria-label="全屏抽象医学知识光场，装饰画面，非医学成像"></canvas><div class="veil"></div>
+<script>
+(()=>{'use strict';const options=__OPTIONS__,canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let w=1,h=1,t=0,last=0,frame=0,paused=options.reduce||reduced.matches,hidden=document.hidden;
+let seed=161803;const random=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646};
+const stars=Array.from({length:210},()=>({x:random(),y:random(),r:random()*1.1+.25,p:random()*6.28}));
+function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#00000000');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function project(x,y,z){const s=850/(850+z);return{x:w*.34+x*s,y:h*.49+y*s,s,z}}
+function draw(){ctx.fillStyle='#050815';ctx.fillRect(0,0,w,h);
+glow(w*.22,h*.35,w*.6,'#16347a38');glow(w*.62,h*.78,w*.5,'#46387828');glow(w*.08,h*.9,w*.4,'#106c8a1a');
+for(const s of stars){const a=.10+.35*(.5+.5*Math.sin(s.p+t*.22));ctx.fillStyle=`rgba(184,205,255,${a})`;ctx.beginPath();ctx.arc((s.x*w+t*1.5+w)%w,s.y*h,s.r,0,Math.PI*2);ctx.fill()}
+// A broad orbital ribbon, drawn for this full-screen composition.
+const length=Math.min(w*.95,1420),radius=Math.min(h*.28,260),tilt=-.48,rotation=t*.13,points=[];
+function node(u,strand){const angle=u*Math.PI*4+rotation+strand*Math.PI,x=(u-.5)*length,y=Math.sin(angle)*radius,z=Math.cos(angle)*radius;return project(x*Math.cos(tilt)-y*Math.sin(tilt),x*Math.sin(tilt)+y*Math.cos(tilt),z)}
+for(let strand=0;strand<2;strand++){let prev=null;for(let i=0;i<140;i++){const p=node(i/139,strand),a=.10+.34*(p.z+radius)/(radius*2);if(prev){ctx.strokeStyle=`rgba(${strand?'169,144,255':'94,177,255'},${a})`;ctx.lineWidth=1.05*p.s;ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(p.x,p.y);ctx.stroke()}if(i%3===0)points.push({...p,strand,a});prev=p}}
+for(let i=0;i<45;i++){const p=node(i/44,0),q=node(i/44,1);const g=ctx.createLinearGradient(p.x,p.y,q.x,q.y);g.addColorStop(0,'#5faeff25');g.addColorStop(.5,'#adc4ff08');g.addColorStop(1,'#aa91ff25');ctx.strokeStyle=g;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+for(const p of points.sort((a,b)=>b.z-a.z)){glow(p.x,p.y,8*p.s,p.strand?'#c5b2ff28':'#8ed1ff2e');ctx.fillStyle=`rgba(${p.strand?'200,181,255':'158,218,255'},${p.a+.2})`;ctx.beginPath();ctx.arc(p.x,p.y,1.5*p.s,0,Math.PI*2);ctx.fill()}
+// Fine contour lines ground the scene without using external image assets.
+for(let row=0;row<15;row++){ctx.beginPath();for(let x=0;x<=w;x+=18){const y=h*.83+row*15+Math.sin(x/w*5+t*.12+row*.13)*h*.07; x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=`rgba(107,155,225,${.025+row*.001})`;ctx.lineWidth=.65;ctx.stroke()}}
+function resize(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+function update(now){frame=0;if(paused||hidden)return;t+=last?Math.min((now-last)/1000,.05):0;last=now;draw();frame=requestAnimationFrame(update)}
+function sync(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;if(!paused&&!hidden)frame=requestAnimationFrame(update);else draw()}
+reduced.addEventListener('change',e=>{paused=options.reduce||e.matches;sync()});document.addEventListener('visibilitychange',()=>{hidden=document.hidden;sync()});addEventListener('resize',resize);resize();sync();
+})();
+</script></body></html>
