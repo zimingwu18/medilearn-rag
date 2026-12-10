@@ -6,7 +6,7 @@
 
 **A local workspace for medical documents, knowledge graphs, and traceable answers.**
 
-[简体中文](README.md) · [English](README.en.md) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [Advanced setup](docs/SETUP.en.md) · [Acknowledgments](NOTICE.md)
+[简体中文](README.md) · [English](README.en.md) · [Quick start](#quick-start) · [User modes](#three-user-modes) · [Screenshots](#screenshots) · [Advanced setup](docs/SETUP.en.md) · [Acknowledgments](NOTICE.md)
 
 [![Source checks](https://github.com/zimingwu18/medilearn-rag/actions/workflows/checks.yml/badge.svg)](https://github.com/zimingwu18/medilearn-rag/actions/workflows/checks.yml)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -18,13 +18,13 @@
 
 ## What is MediLearn?
 
-MediLearn brings document reading, graph exploration, and source inspection into one learning workspace. Import your own materials, choose the retrieval scope, inspect the passages actually used in an answer, and save conversations, feedback, and study notes. Optional integrations add Ollama generation, Neo4j queries, and BERT NER.
+MediLearn adapts medical knowledge Q&A to general readers, medical students, and research reading, combining documents, graphs, and source inspection in one workspace. Import your own materials, choose the retrieval scope, inspect the passages actually used in an answer, and save conversations, feedback, and study notes. Optional integrations add Ollama generation, Neo4j queries, and BERT NER.
 
 **Start with the lightweight demo: no GPU, model downloads, or Neo4j server required.** It uses dictionary matching and retrieved excerpts to demonstrate the workflow. Dependency installation requires internet access; after installation, the default demo needs no external model service.
 
 | Workspace | What it does |
 | --- | --- |
-| Q&A | Graph, selected-document, and hybrid evidence; follow-up questions and reading profiles |
+| Q&A | Three user modes with graph, document, and hybrid retrieval, plus follow-up questions |
 | Documents | Import text-based PDF / TXT / MD files; inspect chunks and manage personal materials |
 | Graph explorer | Interactive, read-only projections of the local JSON dataset |
 | Medical evidence | Source versions, intended scope, review status, and processing records |
@@ -32,10 +32,44 @@ MediLearn brings document reading, graph exploration, and source inspection into
 | Learning dashboard | Conversations, documents, source coverage, and feedback in one learning dashboard |
 | Settings | Model and database connections, retrieval thresholds, answer modes, and presets |
 
+## Three user modes
+
+Adapt the same question to general readers, medical students, or research reading. Switch modes under **回答设置 → 辅助学习方式** in the Q&A sidebar.
+
+| Mode | Answer focus |
+| --- | --- |
+| **General audience** | A concise conclusion, everyday explanations, and follow-up questions |
+| **Medical student** | Core concepts, terminology and mechanisms, and revision prompts |
+| **Research reading** | Evidence, source applicability, and open research questions |
+
+![Answer structure for the three user modes](docs/images/user-modes-overview.png)
+
+### Same question, three recorded answers
+
+**Question: 高血压是什么？ (What is hypertension?)** · **Model: Qwen2.5:3b** · **Shared evidence: [S1] 高血压 · 疾病简介**
+
+| Mode | Original answer excerpt |
+| --- | --- |
+| General audience | 高血压就是血压一直偏高的情况，它可能会影响心脏、大脑和肾脏。 |
+| Medical student | 高血压是以体循环动脉压增高为主要表现的临床综合征，是最常见的心血管疾病。 |
+| Research reading | 本轮证据来源于“高血压 · 疾病简介”这一段落，提供了关于高血压的基本定义、分类、诊断标准以及分级的信息。 |
+
+<table>
+<tr><th>General audience</th><th>Medical student</th><th>Research reading</th></tr>
+<tr>
+<td width="33%" valign="top"><a href="docs/images/user-mode-public.png"><img src="docs/images/user-mode-public.png" alt="Recorded answer in general-audience mode" width="320"/></a></td>
+<td width="33%" valign="top"><a href="docs/images/user-mode-student.png"><img src="docs/images/user-mode-student.png" alt="Recorded answer in medical-student mode" width="320"/></a></td>
+<td width="33%" valign="top"><a href="docs/images/user-mode-research.png"><img src="docs/images/user-mode-research.png" alt="Recorded answer in research-reading mode" width="320"/></a></td>
+</tr>
+</table>
+
+[Full comparison and screenshot reproduction](docs/USER_MODES.md) · [Recorded answers](docs/examples/user-mode-comparison.json)
+
 ## Engineering highlights
 
 This edition extends the upstream graph Q&A foundation with a reproducible learning workspace focused on retrieval, evidence, and software validation:
 
+- **Answers for each audience:** distinct explanations, terminology and mechanisms, or evidence analysis across three modes.
 - **Inspectable evidence:** lexical document retrieval, cited passages, and answer-source snapshots for manual review.
 - **Separate runtime paths:** a lightweight dictionary/excerpt entry point, with optional Ollama, Neo4j, and neural NER integrations.
 - **Managed state:** SQLite-backed documents, conversations, feedback, and evaluations, plus validated settings and redacted configuration export.

@@ -6,7 +6,7 @@
 
 **把医学资料、知识图谱与可追溯问答放进一个本地学习空间。**
 
-[简体中文](README.md) · [English](README.en.md) · [快速开始](#快速开始) · [界面预览](#界面预览) · [进阶部署](docs/SETUP.md) · [致谢](NOTICE.md)
+[简体中文](README.md) · [English](README.en.md) · [快速开始](#快速开始) · [用户模式对比](#三种用户模式) · [界面预览](#界面预览) · [进阶部署](docs/SETUP.md) · [致谢](NOTICE.md)
 
 [![Source checks](https://github.com/zimingwu18/medilearn-rag/actions/workflows/checks.yml/badge.svg)](https://github.com/zimingwu18/medilearn-rag/actions/workflows/checks.yml)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -18,13 +18,13 @@
 
 ## 这是什么
 
-MediLearn 是一个以来源核对为中心的医学知识与辅助学习工作空间。你可以导入自己的学习资料，选择检索范围，查看回答引用的实际片段，并保存对话、反馈和学习笔记。需要更完整的链路时，可接入本地 Ollama、Neo4j 和可选的 BERT NER。
+MediLearn 面向科普读者、医学生和研究阅读，提供按用户需求组织回答的医学知识学习工作空间。你可以导入自己的学习资料，选择检索范围，查看回答引用的实际片段，并保存对话、反馈和学习笔记。需要更完整的链路时，可接入本地 Ollama、Neo4j 和可选的 BERT NER。
 
 **从轻量演示开始：不用 GPU、不下载模型、不启动 Neo4j。** 默认以规则匹配和原文证据展示验证流程。安装依赖需要网络，依赖安装完成后，默认演示无需外部模型服务。
 
 | 能力 | 可以做什么 |
 | --- | --- |
-| 问答工作台 | 知识图谱、指定文档、混合检索三种依据；支持追问和阅读方式切换 |
+| 问答工作台 | 通俗科普、医学生学习、研究阅读三种模式；支持图谱、文档和混合检索 |
 | 资料中心 | 导入可提取文字的 PDF / TXT / MD，查看片段并管理个人资料 |
 | 图谱探索 | 从本地 JSON 投影交互关系，明确当前使用的数据来源 |
 | 医学证据中心 | 补充来源版本、适用范围、审核状态，保留处理记录 |
@@ -32,10 +32,44 @@ MediLearn 是一个以来源核对为中心的医学知识与辅助学习工作�
 | 学习看板 | 汇总对话、资料、来源覆盖和反馈，帮助回顾学习过程 |
 | 系统配置 | 管理模型与数据库连接、检索阈值、回答方式和运行方案 |
 
+## 三种用户模式
+
+同一个问题，可以按科普读者、医学生和研究阅读的需求组织回答。在 **问答工作台 → 回答设置 → 辅助学习方式** 中切换。
+
+| 模式 | 回答重点 |
+| --- | --- |
+| **通俗科普** | 简短结论、日常语言解释、继续学习的问题 |
+| **医学生学习** | 核心知识、术语与机制、复习要点 |
+| **研究阅读** | 证据结论、来源与适用性、待研究问题 |
+
+![三种用户模式的回答结构](docs/images/user-modes-overview.png)
+
+### 同题实测对比
+
+**问题：高血压是什么？** · **模型：Qwen2.5:3b** · **共同证据：[S1] 高血压 · 疾病简介**
+
+| 模式 | 实际回答节选 |
+| --- | --- |
+| 通俗科普 | 高血压就是血压一直偏高的情况，它可能会影响心脏、大脑和肾脏。 |
+| 医学生学习 | 高血压是以体循环动脉压增高为主要表现的临床综合征，是最常见的心血管疾病。 |
+| 研究阅读 | 本轮证据来源于“高血压 · 疾病简介”这一段落，提供了关于高血压的基本定义、分类、诊断标准以及分级的信息。 |
+
+<table>
+<tr><th>通俗科普</th><th>医学生学习</th><th>研究阅读</th></tr>
+<tr>
+<td width="33%" valign="top"><a href="docs/images/user-mode-public.png"><img src="docs/images/user-mode-public.png" alt="同题实测：通俗科普回答" width="320"/></a></td>
+<td width="33%" valign="top"><a href="docs/images/user-mode-student.png"><img src="docs/images/user-mode-student.png" alt="同题实测：医学生学习回答" width="320"/></a></td>
+<td width="33%" valign="top"><a href="docs/images/user-mode-research.png"><img src="docs/images/user-mode-research.png" alt="同题实测：研究阅读回答" width="320"/></a></td>
+</tr>
+</table>
+
+[查看完整对比与截图复现步骤](docs/USER_MODES.md) · [实测回答记录](docs/examples/user-mode-comparison.json)
+
 ## 本版工程重点
 
 本版在上游图谱问答链路上补充可复现的学习工作空间，重点是检索、证据和工程验证：
 
+- **回答随用户切换**：三种模式分别组织通俗解释、术语机制和证据分析。
 - **来源可核对**：个人文档词法融合检索、引用片段与回答来源快照，支持人工检查。
 - **运行可拆分**：规则匹配与原文证据组成轻量入口，Ollama、Neo4j、神经 NER 按需接入。
 - **状态可管理**：SQLite 保存个人资料、对话、反馈与评测；全局配置有校验、持久化和脱敏导出。

@@ -22,7 +22,9 @@
 | `build_up_graph.py --prepare-only` | Passed on an isolated dataset copy |
 | 浏览器流程 / Browser walkthrough | 登录 → 导入资料 → 问答与引用 → 图谱 → 证据 → 配置 → 看板 → 窄屏 / login → import → Q&A and citations → graph → evidence → settings → dashboard → mobile |
 | 页面异常 / Browser errors | **0** |
-| 文档截图 / Screenshots | **8** |
+| 基础页面截图 / Workspace screenshots | **8** |
+| 用户模式对比 / User-mode comparison | 同题同证据的三组 Qwen2.5:3b 实测记录回放 / three recorded answers replayed with the same question and evidence |
+| 模式截图与结构图 / Mode images | **3** screenshots + **1** presentation overview |
 | `python scripts/check_release.py` | Passed |
 
 当前 CI 状态见 [GitHub Actions](https://github.com/zimingwu18/medilearn-rag/actions/workflows/checks.yml)。
@@ -40,6 +42,7 @@ python scripts/preflight.py
 python -m pytest -q
 python -m playwright install chromium
 python scripts/capture_docs.py
+python scripts/capture_profiles.py
 python scripts/check_release.py
 ```
 
